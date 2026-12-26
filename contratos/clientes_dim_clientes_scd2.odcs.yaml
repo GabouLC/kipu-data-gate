@@ -1,0 +1,148 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: kipushop-dim-clientes-scd2
+name: KipuShop — Dimensión Clientes SCD2
+version: 1.0.0
+status: active
+domain: clientes
+dataProduct: kipushop-core
+description:
+  purpose: Dimensión maestra de clientes de KipuShop con historial SCD Tipo 2.
+  usage: Analítica comercial y segmentación; para consumo general usar vw_clientes_enmascarados.
+  limitations: Contiene columnas clasificadas como dato personal (Ley N.° 29733 / D.S. 016-2024-JUS).
+
+context:
+  instructions: |
+    Para reportes analíticos sin necesidad de identificación usa siempre kipushop_marts.vw_clientes_enmascarados.
+    Para consultar solo la versión vigente de cada cliente filtra por es_actual = true.
+    Al cruzar pedidos históricos con ciudad del cliente une por cliente_sk, no por cliente_id.
+  constraints:
+    - id: no-pii-to-agents
+      constraint: Prohibido enviar filas crudas de dni, email, telefono, nombre_completo o direccion a agentes de IA.
+  verifiedStatements:
+    - id: active-clients-definition
+      question: ¿Cómo contar clientes activos sin duplicar historial SCD2?
+      answer: Filtra es_actual = true en kipushop_marts.dim_clientes_scd2 y cuenta cliente_id únicos.
+
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data/kipushop.duckdb
+    schema: kipushop_marts
+
+schema:
+  - name: dim_clientes_scd2
+    physicalName: dim_clientes_scd2
+    physicalType: table
+    description: Dimensión de clientes con historial de cambios de ciudad y dirección.
+    dataGranularityDescription: 1 fila por versión histórica de cliente (cliente_sk único).
+    properties:
+      - name: cliente_sk
+        logicalType: string
+        physicalType: VARCHAR
+        primaryKey: true
+        required: true
+        unique: true
+        classification: interno
+        description: Llave subrogada MD5 de cliente_id + valido_desde.
+      - name: cliente_id
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        description: Identificador natural del cliente.
+      - name: version_num
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+        classification: interno
+        description: Número secuencial de versión SCD2.
+      - name: dni
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: personal
+        criticalDataElement: true
+        description: DNI sintético peruano de 8 dígitos.
+      - name: nombre_completo
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: personal
+        description: Nombre sintético del cliente.
+      - name: email
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: personal
+        description: Correo electrónico sintético normalizado.
+      - name: telefono
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: personal
+        description: Celular sintético peruano de 9 dígitos.
+      - name: ciudad
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: publico
+        semanticType: dimension
+        description: Ciudad del cliente en la versión histórica.
+      - name: direccion
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: personal
+        description: Dirección sintética del cliente.
+      - name: segmento
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        semanticType: dimension
+        enum:
+          - value: estandar
+            label: Estándar
+          - value: frecuente
+            label: Frecuente
+          - value: vip
+            label: VIP
+        description: Segmento comercial del cliente.
+      - name: created_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        classification: interno
+        description: Fecha de alta inicial.
+      - name: valido_desde
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        classification: interno
+        description: Inicio de vigencia SCD2.
+      - name: valido_hasta
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: false
+        classification: interno
+        description: Fin de vigencia SCD2 (nulo si es versión actual).
+      - name: es_actual
+        logicalType: boolean
+        physicalType: BOOLEAN
+        required: true
+        classification: interno
+        description: Bandera que identifica la versión vigente.
+    quality:
+      - name: dni_valido_8_digitos
+        type: sql
+        dimension: conformity
+        description: Todos los DNIs en marts deben tener exactamente 8 dígitos numéricos.
+        query: "SELECT count(*) FROM dim_clientes_scd2 WHERE NOT regexp_matches(dni, '^[0-9]{8}$')"
+        mustBe: 0
+      - name: exactamente_una_version_actual_por_cliente
+        type: sql
+        dimension: consistency
+        description: Ningún cliente puede tener más de una fila activa (es_actual = true).
+        query: "SELECT count(*) FROM (SELECT cliente_id FROM dim_clientes_scd2 WHERE es_actual GROUP BY cliente_id HAVING count(*) > 1)"
+        mustBe: 0
