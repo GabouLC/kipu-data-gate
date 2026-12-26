@@ -1,10 +1,15 @@
 # Kipu DataGate (`kipu-data-gate`)
 
+[![Kipu DataGate CI](https://github.com/GabouLC/kipu-data-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/GabouLC/kipu-data-gate/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![ODCS v3.2.0](https://img.shields.io/badge/ODCS-v3.2.0-0F766E)](https://bitol-io.github.io/open-data-contract-standard/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1E293B)](LICENSE)
+
 **Gobierno de datos como código: los agentes de IA proponen en cada PR, las personas aprueban.**
 
 Construido sobre un e-commerce peruano ficticio — ***KipuShop*** (*kipu*: sistema andino de registro y control de datos) — con datos **100 % sintéticos** y arquitectura híbrida de **costo USD 0** (local en DuckDB + CI en GitHub Actions + despliegue real en Google Cloud BigQuery Free Tier).
 
-> Estado: diseño base cerrado (H0 por iniciar). Proyecto personal de aprendizaje y portafolio público.
+> Estado: **H0 completado** (fundación, compuertas CI con Ruff + Pytest + Gitleaks). Proyecto personal de aprendizaje y portafolio público.
 
 ## Qué resuelve
 

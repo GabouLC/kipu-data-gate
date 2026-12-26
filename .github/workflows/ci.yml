@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  foundation-tests:
-    name: Pytest (Python 3.12)
+  quality-and-tests:
+    name: Lint (Ruff) & Tests (Pytest · Python 3.12)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repositorio
@@ -25,5 +25,22 @@ jobs:
       - name: Instalar dependencias de desarrollo
         run: python -m pip install --upgrade pip && pip install ".[dev]"
 
-      - name: Ejecutar pruebas
+      - name: Lint Python con Ruff
+        run: ruff check src tests
+
+      - name: Ejecutar pruebas con Pytest
         run: pytest -v
+
+  secret-scan:
+    name: Escaneo de secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout historial completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ejecutar Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
