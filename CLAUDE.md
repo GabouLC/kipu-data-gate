@@ -36,7 +36,7 @@ Proyecto personal de Gabriel para **aprender gobierno de datos construyendo** y 
 - Lint Python: `.\.venv\Scripts\ruff.exe check src tests`
 - Generar datos sintéticos KipuShop: `.\.venv\Scripts\python.exe -m kipu_datagate.generate_kipushop --db data/kipushop.duckdb`
 - Construir y probar capas dbt-duckdb: `$env:KIPUSHOP_DB_PATH = "$PWD\data\kipushop.duckdb"; .\.venv\Scripts\dbt.exe build --project-dir dbt_kipushop --profiles-dir dbt_kipushop/profiles`
-- Validar catálogo y privacidad: *(H2)*
+- Validar catálogo y privacidad: `.\.venv\Scripts\python.exe -m kipu_datagate.catalog_validator --repo . --db data/kipushop.duckdb`
 - Validar contratos ODCS v3.2.0: *(H3)*
 - Extraer linaje SQLGlot → OpenLineage: *(H4)*
 

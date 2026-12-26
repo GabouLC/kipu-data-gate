@@ -77,3 +77,17 @@ models:
       - name: operador_logistico
         tests:
           - not_null
+
+  - name: vw_clientes_enmascarados
+    description: "Vista analítica sin PII cruda sobre dim_clientes_scd2 (Ley 29733 / D.S. 016-2024-JUS)."
+    columns:
+      - name: cliente_sk
+        tests:
+          - unique
+          - not_null
+      - name: dni_enmascarado
+        tests:
+          - not_null
+      - name: email_enmascarado
+        tests:
+          - not_null

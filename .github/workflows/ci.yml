@@ -28,6 +28,9 @@ jobs:
       - name: Lint Python con Ruff
         run: ruff check src tests
 
+      - name: Compuerta de catálogo y privacidad (sin PII sin clasificar)
+        run: python -m kipu_datagate.catalog_validator --repo .
+
       - name: Ejecutar pruebas con Pytest
         run: pytest -v
 

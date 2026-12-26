@@ -1,0 +1,50 @@
+version: "1.0"
+proyecto: "Kipu DataGate — KipuShop"
+normativa_referencia:
+  - "DAMA-DMBOK2"
+  - "Ley N.° 29733 y D.S. N.° 016-2024-JUS (Perú)"
+  - "Ley N.° 31814 y D.S. N.° 115-2025-PCM (Perú)"
+
+terminos:
+  - id: "cliente_activo"
+    nombre: "Cliente activo (SCD2)"
+    dominio_dueno: "clientes"
+    definicion: "Registro vigente de un cliente con DNI de 8 dígitos y correo válido (es_actual = true en dim_clientes_scd2)."
+    activos_relacionados:
+      - "kipushop_marts.dim_clientes_scd2"
+
+  - id: "venta_neta_aprobada"
+    nombre: "Venta neta aprobada"
+    dominio_dueno: "pedidos"
+    definicion: "Suma de monto_aprobado en soles (PEN) de pedidos válidos que cuentan con al menos un pago aprobado, medida al grano de pedido_id para evitar duplicación por reintentos."
+    activos_relacionados:
+      - "kipushop_marts.fct_pedidos"
+
+  - id: "intento_pago"
+    nombre: "Intento de pago"
+    dominio_dueno: "pagos"
+    definicion: "Transacción individual asociada a un pedido (aprobado, rechazado o reembolsado) con monto positivo y fecha igual o posterior al pedido."
+    activos_relacionados:
+      - "kipushop_marts.fct_pagos"
+
+  - id: "cumplimiento_promesa_entrega"
+    nombre: "Cumplimiento de promesa de entrega"
+    dominio_dueno: "envios"
+    definicion: "Porcentaje de envíos válidos cuya fecha_entrega_real es menor o igual a fecha_prometida."
+    activos_relacionados:
+      - "kipushop_marts.fct_envios"
+
+  - id: "dato_personal_ley_29733"
+    nombre: "Dato personal (Ley 29733)"
+    dominio_dueno: "clientes"
+    definicion: "Información que identifica o hace identificable a una persona natural (DNI, nombre completo, correo, teléfono, dirección). Requiere etiqueta 'personal' y enmascaramiento para consumo analítico."
+    activos_relacionados:
+      - "kipushop_marts.dim_clientes_scd2"
+      - "kipushop_marts.vw_clientes_enmascarados"
+
+  - id: "dato_sensible_ley_29733"
+    nombre: "Dato sensible (Ley 29733)"
+    dominio_dueno: "clientes"
+    definicion: "Dato personal de protección reforzada según el art. 2.5 de la Ley 29733 (biometría, origen étnico, ingresos económicos, salud, vida sexual, opiniones políticas o religiosas)."
+    activos_relacionados:
+      - "kipushop_marts.dim_clientes_scd2"

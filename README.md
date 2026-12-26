@@ -9,7 +9,7 @@
 
 Construido sobre un e-commerce peruano ficticio — ***KipuShop*** (*kipu*: sistema andino de registro y control de datos) — con datos **100 % sintéticos** y arquitectura híbrida de **costo USD 0** (local en DuckDB + CI en GitHub Actions + despliegue real en Google Cloud BigQuery Free Tier).
 
-> Estado: **H1 completado** (generador sintético *KipuShop* en DuckDB con errores inyectados + capas `dbt-duckdb` `raw → stg → marts` con SCD Tipo 2, control anti-*fan-out* y CI en verde). Proyecto personal de aprendizaje y portafolio público.
+> Estado: **H2 completado** (catálogo YAML + glosario, compuerta CI *«sin etiqueta PII no pasa»*, vista enmascarada Ley 29733 / D.S. 016-2024-JUS y **Agente 1 sin PII** con *eval* 100 % en *golden set*). Proyecto personal de aprendizaje y portafolio público.
 
 ## Qué resuelve
 
