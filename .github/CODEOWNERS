@@ -1,0 +1,8 @@
+# Dueños de compuertas de gobierno en Kipu DataGate
+# Todo cambio en registro, contratos, decisiones o CI requiere revisión humana.
+
+/catalogo/        @GabouLC
+/contratos/       @GabouLC
+/pasaportes/      @GabouLC
+/docs/decisiones/ @GabouLC
+/.github/         @GabouLC
