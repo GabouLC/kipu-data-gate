@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: dim_clientes_scd2
+    description: "Dimensión de clientes de KipuShop con historial SCD Tipo 2 (ciudad y dirección)."
+    columns:
+      - name: cliente_sk
+        tests:
+          - unique
+          - not_null
+      - name: cliente_id
+        tests:
+          - not_null
+      - name: es_actual
+        tests:
+          - not_null
+
+  - name: fct_pedidos
+    description: "Hecho de pedidos de KipuShop (grano: 1 fila por pedido_id válido, sin fan-out de pagos)."
+    columns:
+      - name: pedido_id
+        tests:
+          - unique
+          - not_null
+      - name: cliente_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clientes_scd2')
+                field: cliente_sk
+      - name: canal
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["web", "app_ios", "app_android"]
+      - name: moneda
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["PEN"]
+
+  - name: fct_pagos
+    description: "Hecho de intentos de pago de KipuShop (grano: 1 fila por pago_id válido)."
+    columns:
+      - name: pago_id
+        tests:
+          - unique
+          - not_null
+      - name: pedido_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_pedidos')
+                field: pedido_id
+      - name: estado_pago
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["aprobado", "rechazado", "reembolsado"]
+
+  - name: fct_envios
+    description: "Hecho de despachos y entregas de KipuShop (grano: 1 fila por envio_id válido)."
+    columns:
+      - name: envio_id
+        tests:
+          - unique
+          - not_null
+      - name: pedido_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_pedidos')
+                field: pedido_id
+      - name: operador_logistico
+        tests:
+          - not_null

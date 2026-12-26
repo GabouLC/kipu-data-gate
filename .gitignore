@@ -28,7 +28,9 @@ data/
 target/
 dbt_packages/
 logs/
+.user.yml
 profiles.yml
+!dbt_kipushop/profiles/profiles.yml
 
 # Sistema operativo / IDE
 .DS_Store

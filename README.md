@@ -9,7 +9,7 @@
 
 Construido sobre un e-commerce peruano ficticio — ***KipuShop*** (*kipu*: sistema andino de registro y control de datos) — con datos **100 % sintéticos** y arquitectura híbrida de **costo USD 0** (local en DuckDB + CI en GitHub Actions + despliegue real en Google Cloud BigQuery Free Tier).
 
-> Estado: **H0 completado** (fundación, compuertas CI con Ruff + Pytest + Gitleaks). Proyecto personal de aprendizaje y portafolio público.
+> Estado: **H1 completado** (generador sintético *KipuShop* en DuckDB con errores inyectados + capas `dbt-duckdb` `raw → stg → marts` con SCD Tipo 2, control anti-*fan-out* y CI en verde). Proyecto personal de aprendizaje y portafolio público.
 
 ## Qué resuelve
 
@@ -35,6 +35,15 @@ Detalle técnico en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Roadmap por hi
 - **OpenLineage** (estándar abierto de linaje)
 - **Ley N.° 29733** y su Reglamento **D.S. N.° 016-2024-JUS** (Protección de Datos Personales, Perú)
 - **Ley N.° 31814** y su Reglamento **D.S. N.° 115-2025-PCM** (Uso de Inteligencia Artificial, Perú)
+
+## Cómo correrlo en local (USD 0)
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m kipu_datagate.generate_kipushop --db data/kipushop.duckdb
+.\.venv\Scripts\python.exe -m pytest -v
+```
 
 ## Aviso
 

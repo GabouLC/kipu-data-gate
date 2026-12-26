@@ -1,0 +1,10 @@
+# Perfil local/CI sin credenciales (DuckDB).
+# En H5 se agrega el target BigQuery aparte usando perfiles de ejemplo + env vars.
+kipu_shop:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('KIPUSHOP_DB_PATH', '../data/kipushop.duckdb') }}"
+      schema: kipushop_dev
+      threads: 4

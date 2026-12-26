@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: kipushop_raw
+    schema: kipushop_raw
+    description: "Capa cruda (Bronce) de KipuShop con datos sintéticos y errores inyectados a propósito."
+    tables:
+      - name: clientes
+      - name: pedidos
+      - name: pagos
+      - name: envios

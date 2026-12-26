@@ -8,7 +8,12 @@ version = "0.1.0"
 description = "Kipu DataGate: gobierno de datos como código sobre KipuShop (agentes proponen en cada PR, personas aprueban)."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "duckdb>=1.2",
+    "faker>=30.0",
+    "dbt-core>=1.9",
+    "dbt-duckdb>=1.9",
+]
 
 [project.optional-dependencies]
 dev = [
