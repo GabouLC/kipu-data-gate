@@ -1,0 +1,110 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: kipushop-fct-envios
+name: KipuShop — Hecho de Envíos
+version: 1.0.0
+status: active
+domain: envios
+dataProduct: kipushop-core
+description:
+  purpose: Seguimiento logístico de despachos y entregas de KipuShop.
+  usage: Medición de días de entrega y cumplimiento de promesa por operador logístico.
+
+context:
+  instructions: |
+    Usa cumplio_promesa para medir el SLA logístico por operador_logistico y ciudad_destino.
+  constraints:
+    - id: valid-shipping-dates
+      constraint: Todo envío en marts garantiza fecha_entrega_real >= fecha_despacho y operador no nulo.
+
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data/kipushop.duckdb
+    schema: kipushop_marts
+
+schema:
+  - name: fct_envios
+    physicalName: fct_envios
+    physicalType: table
+    description: Hecho de despachos válidos con días de entrega y SLA.
+    dataGranularityDescription: 1 fila por envio_id válido.
+    properties:
+      - name: envio_id
+        logicalType: string
+        physicalType: VARCHAR
+        primaryKey: true
+        required: true
+        unique: true
+        classification: interno
+        description: Identificador único del envío.
+      - name: pedido_id
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        description: Pedido despachado.
+      - name: operador_logistico
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: publico
+        semanticType: dimension
+        description: Courier responsable de la entrega.
+      - name: ciudad_destino
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: publico
+        semanticType: dimension
+        description: Ciudad de destino del paquete.
+      - name: fecha_despacho
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        classification: interno
+        description: Fecha de salida del almacén.
+      - name: fecha_prometida
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        classification: interno
+        description: Fecha prometida al cliente.
+      - name: fecha_entrega_real
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        classification: interno
+        description: Fecha real de entrega.
+      - name: estado_envio
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        description: Estado logístico del envío.
+      - name: dias_entrega
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+        classification: interno
+        semanticType: measure
+        description: Días transcurridos entre despacho y entrega real.
+      - name: cumplio_promesa
+        logicalType: boolean
+        physicalType: BOOLEAN
+        required: true
+        classification: interno
+        description: Verdadero si fecha_entrega_real <= fecha_prometida.
+    quality:
+      - name: consistencia_fechas_envio
+        type: sql
+        dimension: consistency
+        description: Ningún envío puede tener fecha_entrega_real anterior a fecha_despacho.
+        query: "SELECT count(*) FROM fct_envios WHERE fecha_entrega_real < fecha_despacho"
+        mustBe: 0
+      - name: completitud_operador_logistico
+        type: sql
+        dimension: completeness
+        description: Todo envío válido debe registrar su operador logístico.
+        query: "SELECT count(*) FROM fct_envios WHERE operador_logistico IS NULL OR trim(operador_logistico) = ''"
+        mustBe: 0

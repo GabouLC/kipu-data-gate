@@ -1,0 +1,97 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: kipushop-fct-pagos
+name: KipuShop — Hecho de Pagos
+version: 1.0.0
+status: active
+domain: pagos
+dataProduct: kipushop-core
+description:
+  purpose: Registro de intentos de pago válidos procesados en KipuShop.
+  usage: Análisis de conversión de pagos, tasa de rechazo y conciliación por medio de pago.
+
+context:
+  instructions: |
+    Un pedido puede tener varios intentos de pago (rechazado y luego aprobado).
+    Para métricas de ventas netas por pedido usa fct_pedidos en vez de sumar directo aquí.
+  constraints:
+    - id: filter-approved-payments
+      constraint: Filtra por estado_pago = 'aprobado' al calcular ingresos cobrados.
+
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data/kipushop.duckdb
+    schema: kipushop_marts
+
+schema:
+  - name: fct_pagos
+    physicalName: fct_pagos
+    physicalType: table
+    description: Hecho de intentos de pago válidos.
+    dataGranularityDescription: 1 fila por pago_id válido.
+    properties:
+      - name: pago_id
+        logicalType: string
+        physicalType: VARCHAR
+        primaryKey: true
+        required: true
+        unique: true
+        classification: interno
+        description: Identificador único del pago.
+      - name: pedido_id
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        description: Pedido asociado al pago.
+      - name: fecha_pago
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        classification: interno
+        description: Fecha y hora del intento de pago.
+      - name: metodo_pago
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: publico
+        semanticType: dimension
+        enum:
+          - value: tarjeta
+            label: Tarjeta
+          - value: yape
+            label: Yape
+          - value: plin
+            label: Plin
+          - value: transferencia
+            label: Transferencia
+        description: Medio de pago utilizado.
+      - name: estado_pago
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        semanticType: dimension
+        enum:
+          - value: aprobado
+            label: Aprobado
+          - value: rechazado
+            label: Rechazado
+          - value: reembolsado
+            label: Reembolsado
+        description: Estado del intento de pago.
+      - name: monto_pagado
+        logicalType: number
+        physicalType: DOUBLE
+        required: true
+        classification: interno
+        semanticType: measure
+        description: Monto del intento de pago en PEN.
+    quality:
+      - name: monto_pagado_positivo
+        type: sql
+        dimension: conformity
+        description: Todos los pagos en marts deben tener monto_pagado > 0.
+        query: "SELECT count(*) FROM fct_pagos WHERE monto_pagado <= 0"
+        mustBe: 0

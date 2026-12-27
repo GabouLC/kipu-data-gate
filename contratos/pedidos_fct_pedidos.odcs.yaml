@@ -1,0 +1,152 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: kipushop-fct-pedidos
+name: KipuShop — Hecho de Pedidos
+version: 1.0.0
+status: active
+domain: pedidos
+dataProduct: kipushop-core
+description:
+  purpose: Tabla de hechos principal de ventas y pedidos válidos de KipuShop.
+  usage: Cálculo de venta neta aprobada, ticket promedio y ventas por ciudad histórica.
+  limitations: Excluye pedidos huérfanos y montos no positivos detectados en raw.
+
+context:
+  instructions: |
+    El grano es estrictamente 1 fila por pedido_id válido.
+    Para calcular venta neta aprobada suma monto_aprobado directamente desde esta tabla.
+  constraints:
+    - id: no-raw-payments-fanout
+      constraint: Nunca hagas JOIN directo de fct_pedidos con fct_pagos para sumar monto_total sin agregar pagos primero (causa fan-out).
+  verifiedStatements:
+    - id: net-sales-query
+      question: ¿Cómo calcular ventas aprobadas por ciudad histórica?
+      answer: Agrupa por ciudad_cliente_en_pedido y suma monto_aprobado en kipushop_marts.fct_pedidos.
+
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data/kipushop.duckdb
+    schema: kipushop_marts
+
+schema:
+  - name: fct_pedidos
+    physicalName: fct_pedidos
+    physicalType: table
+    description: Hecho de pedidos válidos con pagos agregados y llave SCD2 del cliente.
+    dataGranularityDescription: 1 fila por pedido_id válido.
+    properties:
+      - name: pedido_id
+        logicalType: string
+        physicalType: VARCHAR
+        primaryKey: true
+        required: true
+        unique: true
+        classification: interno
+        description: Identificador único del pedido.
+      - name: cliente_id
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        description: Identificador natural del cliente.
+      - name: cliente_sk
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        description: Llave subrogada SCD2 vigente en la fecha del pedido.
+      - name: ciudad_cliente_en_pedido
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: publico
+        semanticType: dimension
+        description: Ciudad histórica del cliente al realizar el pedido.
+      - name: fecha_pedido
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        classification: interno
+        description: Fecha y hora de compra.
+      - name: canal
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: publico
+        semanticType: dimension
+        enum:
+          - value: web
+            label: Web
+          - value: app_ios
+            label: App iOS
+          - value: app_android
+            label: App Android
+        description: Canal digital de compra.
+      - name: estado_pedido
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: interno
+        semanticType: dimension
+        enum:
+          - value: pagado
+            label: Pagado
+          - value: entregado
+            label: Entregado
+          - value: cancelado
+            label: Cancelado
+          - value: en_camino
+            label: En camino
+        description: Estado operativo del pedido.
+      - name: moneda
+        logicalType: string
+        physicalType: VARCHAR
+        required: true
+        classification: publico
+        enum:
+          - value: PEN
+            label: Sol peruano
+        description: Moneda ISO del pedido.
+      - name: monto_total
+        logicalType: number
+        physicalType: DOUBLE
+        required: true
+        classification: interno
+        semanticType: measure
+        criticalDataElement: true
+        description: Monto total del pedido en soles.
+      - name: intentos_pago
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+        classification: interno
+        semanticType: measure
+        description: Cantidad de intentos de pago válidos del pedido.
+      - name: monto_aprobado
+        logicalType: number
+        physicalType: DOUBLE
+        required: true
+        classification: interno
+        semanticType: measure
+        criticalDataElement: true
+        description: Suma de pagos aprobados del pedido.
+      - name: tiene_pago_aprobado
+        logicalType: boolean
+        physicalType: BOOLEAN
+        required: true
+        classification: interno
+        description: Indica si existe al menos un pago aprobado.
+    quality:
+      - name: monto_total_positivo
+        type: sql
+        dimension: conformity
+        description: Todo pedido válido en marts debe tener monto_total > 0.
+        query: "SELECT count(*) FROM fct_pedidos WHERE monto_total <= 0"
+        mustBe: 0
+      - name: sin_duplicados_pedido_id
+        type: sql
+        dimension: uniqueness
+        description: Garantiza grano de 1 fila por pedido_id (sin fan-out).
+        query: "SELECT count(*) FROM (SELECT pedido_id FROM fct_pedidos GROUP BY pedido_id HAVING count(*) > 1)"
+        mustBe: 0

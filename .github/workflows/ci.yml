@@ -31,6 +31,9 @@ jobs:
       - name: Compuerta de catálogo y privacidad (sin PII sin clasificar)
         run: python -m kipu_datagate.catalog_validator --repo .
 
+      - name: Compuerta de contratos ODCS v3.2.0 (lint)
+        run: python -m kipu_datagate.agent_contracts --contracts contratos
+
       - name: Ejecutar pruebas con Pytest
         run: pytest -v
 
