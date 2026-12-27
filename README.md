@@ -9,7 +9,7 @@
 
 Construido sobre un e-commerce peruano ficticio — ***KipuShop*** (*kipu*: sistema andino de registro y control de datos) — con datos **100 % sintéticos** y arquitectura híbrida de **costo USD 0** (local en DuckDB + CI en GitHub Actions + despliegue real en Google Cloud BigQuery Free Tier).
 
-> Estado: **H3 completado** (4 contratos **ODCS v3.2.0** con bloque `context` para IA, `datacontract-cli[duckdb]`, **Agente 2** detectando errores de H1 y bloqueando *breaking changes*). Proyecto personal de aprendizaje y portafolio público.
+> Estado: **H4 completado** (linaje columna a columna `SQLGlot` → eventos **OpenLineage v2**, plano de control con pasaportes JSON, auditoría `auditoria/log.jsonl` alineada al D.S. N.° 115-2025-PCM y **Agente 3** generando expediente de impacto para PR). Proyecto personal de aprendizaje y portafolio público.
 
 ## Qué resuelve
 
